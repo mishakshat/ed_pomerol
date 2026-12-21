@@ -19,6 +19,7 @@ from pathlib import Path
 from time import perf_counter
 
 import numpy as np
+from triqs.gfs import Gf
 
 METHODS = ("DF0", "DF1", "DF2", "LDFA")
 FLIP = np.arange(4)[:, None] % 2 != np.arange(4) % 2
