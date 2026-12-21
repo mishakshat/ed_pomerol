@@ -40,6 +40,7 @@ BOND_PHASE_DEG = 45.0
 N_F = 4                     # vertex fermionic indices -4,...,3
 N_B = 3                     # transfer indices -2,...,2
 N_G = N_F + N_B - 1         # include every shifted frequency n+w
+COEFF_TOL = 1e-14           # Lehmann coefficient cutoff for both G_iw calls
 BLOCK = "spinor"
 
 
@@ -90,7 +91,8 @@ def one_particle(solver, m):
     """Handle the list and dictionary gf_struct conventions of TRIQS wrappers."""
     for structure in ([(BLOCK, m)], {BLOCK: list(range(m))}, {BLOCK: m}):
         try:
-            blocks = solver.G_iw(gf_struct=structure, beta=BETA, n_iw=N_G)
+            blocks = solver.G_iw(gf_struct=structure, beta=BETA, n_iw=N_G,
+                                 coeff_tol=COEFF_TOL)
         except TypeError as exc:
             last_error = exc
             continue
@@ -136,6 +138,7 @@ def main():
     cell, link, ring = model(ncells, phase)
     print(f"{sites} sites, {phase:g} deg per weak link, {phase*ncells:g} deg total",
           flush=True)
+    print(f"Dimer and ring G_iw coeff_tol={COEFF_TOL:g}", flush=True)
     dimer = diagonalize(cell)
     g, structure = one_particle(dimer, 4)
     g2 = two_particle(dimer, structure)
@@ -167,7 +170,7 @@ def main():
         ar["ring"] = ring
         ar["parameters"] = dict(t=T, t_weak=T_WEAK, U=U, mu=MU, field=FIELD,
                                 beta=BETA, sites=sites, bond_phase_deg=phase,
-                                ring_phase_deg=phase*ncells)
+                                ring_phase_deg=phase*ncells, coeff_tol=COEFF_TOL)
     print(f"Saved {out} in {perf_counter()-start:.2f} s")
     print("G, G2, ring G shapes", g.data.shape, g2.data.shape, ref.data.shape)
 
