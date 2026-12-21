@@ -1,0 +1,342 @@
+% Self-contained. Compile twice with pdflatex. All figures are native TikZ.
+% Final results are transcribed from the 21 December 2026 console log.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,microtype}
+\usepackage[margin=21mm,top=23mm,bottom=22mm,headheight=22pt,headsep=9mm]{geometry}
+\usepackage{tikz,fancyhdr}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Duperty on a six-site Hubbard ring},pdfsubject={Matrix-valued dual fermions benchmarked against Pomerol exact diagonalization}}
+\definecolor{ink}{HTML}{142E45}
+\definecolor{sea}{HTML}{006F68}
+\definecolor{blue}{HTML}{205896}
+\definecolor{rust}{HTML}{B7441B}
+\definecolor{muted}{HTML}{445F70}
+\definecolor{soft}{HTML}{EDF5F5}
+\definecolor{rulegray}{HTML}{C8D7DE}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}DUPERTY\quad\textcolor{muted}{/}\quad MATRIX GREEN FUNCTIONS}
+\fancyhead[R]{\sffamily\small\color{muted}Pomerol ED benchmark}
+\fancyfoot[L]{\sffamily\small\color{muted}Six-site Hubbard ring\quad / \quad 21 December 2026}
+\fancyfoot[R]{\sffamily\small\bfseries\color{sea}\thepage\quad/\quad\pageref{last}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .65pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\pagehead}[3]{\pdfbookmark[1]{#2}{pg#1}%
+{\sffamily\bfseries\color{sea}\small #1\quad / \quad #3\par}\vspace{1pt}%
+{\sffamily\bfseries\fontsize{23}{26}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{6pt}{\sffamily\large\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\note}[1]{\par\medskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\e}[2]{\ensuremath{#1\,{\times}\,10^{#2}}}
+\newcommand{\co}{\texttt{coeff\_tol}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\dual}{\widetilde{\Sigma}}
+\newcommand{\eg}{\epsilon_G}
+\newcommand{\es}{\epsilon_\Sigma}
+\newcommand{\fg}{\epsilon_G^{\rm flip}}
+\newcommand{\fs}{\epsilon_\Sigma^{\rm flip}}
+\newcommand{\tabcap}[1]{\par{\small\color{muted}#1\par}}
+\newcommand{\pass}{\textsf{\textbf{\textcolor{sea}{Pass.}}}}
+\newcommand{\gap}{\par\vspace{3pt}}
+\linespread{1.075}
+\begin{document}
+\color{ink}
+\pagehead{01}{Duperty on a six-site Hubbard ring}{BENCHMARK SUMMARY}
+Can a calculation starting from an isolated interacting dimer reproduce the Green function and self-energy of a ring of three coupled dimers? At a weak hopping of \(t'=0.1t\), second-order dual fermions (DF2) reduced the largest error in \(G\) by a factor of \(481\) and in \(\Sigma\) by a factor of \(202\) relative to DF0.
+
+\begin{center}
+\begin{minipage}[c]{.475\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,site/.style={circle,text=white,inner sep=0pt,minimum size=10mm,font=\sffamily\bfseries},weak/.style={rust,line width=1.6pt,postaction={decorate},decoration={markings,mark=at position .5 with {\arrow{Stealth[length=3mm,width=2.7mm]}}}}]
+\foreach \i in {0,...,5}{\coordinate (p\i) at ({120-60*\i}:2.30);}
+\foreach \a/\b in {0/1,2/3,4/5}{
+\draw[soft,line width=12.5mm,line cap=round] (p\a)--(p\b);
+\draw[ink,line width=3pt] (p\a)--(p\b);}
+\foreach \a/\b in {2/1,4/3,0/5}{\draw[weak] (p\a)--(p\b);}
+\foreach \a/\i in {0/0,2/1,4/2}{\node[site,fill=blue] at (p\a) {A\textsubscript{\i}};}
+\foreach \a/\i in {1/0,3/1,5/2}{\node[site,fill=sea] at (p\a) {B\textsubscript{\i}};}
+\node[font=\LARGE\bfseries,text=rust] at (0,.18) {\(135^\circ\)};
+\node[font=\sffamily\small,text=muted] at (0,-.34) {loop phase};
+\node[font=\small] at (0,2.31) {\(-t\)};
+\node[font=\small,text=rust] at (0,-2.36) {\(-t'e^{i45^\circ}\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.505\linewidth}
+\tagline{How the comparison works}\par
+Pomerol uses exact diagonalization (ED) on an isolated A--B dimer for \(g\) and \(G^{(2)}\). Duperty couples copies of that dimer through the weak bonds. Pomerol also solves the complete ring directly for the reference \(G\).\par
+\textcolor{blue}{\textbf{A}} sites carry \(+B\sigma_x\) and \textcolor{sea}{\textbf{B}} sites carry \(+B\sigma_y\). Each shaded pair is one cell. The arrows mark weak hops with positive phase. Reverse hops carry the conjugate amplitude.\par
+The three cell momenta are \(0\) and \(\pm2\pi/3\).
+\end{minipage}
+\end{center}
+\sub{Maximum absolute errors against Pomerol}
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Method & All \(G\) & All \(\Sigma\) & Spin-flip \(G\) & Spin-flip \(\Sigma\)\\
+\midrule
+DF0 & \e{9.7587}{-4} & \e{2.7739}{-3} & \e{7.7791}{-4} & \e{1.1056}{-3}\\
+DF1 & \e{3.9401}{-5} & \e{1.0357}{-4} & \e{1.7396}{-5} & \e{4.4003}{-5}\\
+DF2 & \e{2.0294}{-6} & \e{1.3731}{-5} & \e{1.2846}{-6} & \e{3.4080}{-6}\\
+LDFA & \e{1.9975}{-6} & \e{1.3730}{-5} & \e{1.2735}{-6} & \e{3.3653}{-6}\\
+\bottomrule
+\end{tabular*}
+\tabcap{Each maximum covers three momenta and eight fermionic frequencies. All entries use the complex modulus. The spin-flip subset includes both spin directions on both sites.}
+
+\note{\tagline{What passed.} The six-site run completed every active assertion. The largest matrix element mixing different momenta was \(\e{4.969599}{-12}\), below the strict \(10^{-10}\) limit. The table reports measured approximation errors. The script sets no accuracy threshold on them at these parameters.}
+
+\sub{What this benchmark establishes}
+The full spinor calculation resolves complex hopping, spin mixing and the difference between opposite momenta. DF2 improves on DF1 at every momentum. Ladder dual fermions (LDFA) give very similar errors at this coupling, so this run has limited sensitivity to higher-order ladder terms.
+
+\sub{Reading the evidence}
+Pages 2--3 explain the model and the tests of the dimer vertex. Pages 4--5 give the momentum checks and full error tables. Pages 6--7 trace the Pomerol precision issue and summarize the earlier four-site test. The six-site results come from the final run log. The supporting numerical checks use separate small matrix calculations.
+
+\newpage
+\pagehead{02}{From one dimer to the full ring}{MODEL AND REFERENCE}
+\sub{Hamiltonian and phase convention}
+Write \(c_{Ra}\) for the two-component spinor on site \(a=A,B\) in cell \(R\). In the ordered basis \(\psi_R=(c_{RA\uparrow},c_{RA\downarrow},c_{RB\uparrow},c_{RB\downarrow})^T\), the grand-canonical Hamiltonian is
+\[
+ K=\sum_{R=0}^{2}\left[\psi_R^\dagger h_c\psi_R+
+ U\sum_{a=A,B} n_{Ra\uparrow}n_{Ra\downarrow}
+ +\left(\psi_R^\dagger L\psi_{R+1}+\mathrm{h.c.}\right)\right],
+ \qquad \psi_3=\psi_0 .
+\]
+The two matrices below have \(2\times2\) spin blocks. \(I\) is the spin identity.
+\[
+ h_c=\begin{pmatrix} B\sigma_x-\mu I & -tI\\-tI & B\sigma_y-\mu I \end{pmatrix},
+ \qquad
+ L=\begin{pmatrix}0&0\\-t'e^{i\phi}I&0\end{pmatrix}.
+\]
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllllll@{}}
+\toprule
+\(t\)& \(t'/t\)& \(U/t\)& \(\mu/t\)& \(B/t\)& \(\beta t\)& \(\phi\) per weak link\\
+\midrule
+1 & 0.1 & 2 & 1 & 0.25 & 4 & \(45^\circ\)\\
+\bottomrule
+\end{tabular*}
+\gap
+The on-site fields mix spins in the chosen basis. The \(y\) field gives imaginary matrix elements. Their noncollinearity prevents a single spin rotation from diagonalizing both fields. The model tests \emph{explicit} spin-symmetry breaking. Spontaneous ordering would require a separate study.
+
+\sub{Two Pomerol solves with different roles}
+\textbf{Dimer.} Set \(L=0\) and solve one interacting cell. Its Green function \(g\) already includes \(-\mu\), the fields, the strong bond and the effect of \(U\). The four-point function supplies the connected tensor used in the dual expansion. The dimer has no bath, so \(\Delta=0\).
+
+\textbf{Ring.} Solve three coupled cells with periodic boundaries. The one-particle result is a \(12\times12\) spin-orbital matrix at each frequency. The calculation measures \(G^{(2)}\) only on the dimer. The ring provides a direct check on the resulting one-particle observables.
+
+\sub{Reconstruction and Dyson equation}
+With \(z=i(2n+1)\pi/\beta\) and cell momentum \(k\), define \(V(k)=e^{ik}L+e^{-ik}L^\dagger\). The implementation uses the following unamputated convention for the dual self-energy,
+\[
+ G_{\rm DF}(z,k)=\big[(g(z)+\dual(z,k))^{-1}-V(k)\big]^{-1}.
+\]
+For every method, including ED, the physical self-energy follows from the same bare inverse,
+\[
+ \Sigma(z,k)=zI_4-h_c-V(k)-G(z,k)^{-1}.
+\]
+This choice counts the chemical potential once. Every inverse is a full matrix inverse. The measured errors in \(G\) and \(\Sigma\) are related, since the same Green function enters Dyson's equation. Inversion can amplify small errors in \(G\).
+
+\sub{The four approximations}
+\textbf{DF0} sets \(\dual=0\), retaining hopping between cells in \(G\). \textbf{DF1} adds the first-order contraction at zero transfer and \(R=0\). \textbf{DF2} adds the second-order diagram. \textbf{LDFA} combines DF1 with a collective particle--hole ladder obtained by solving the Bethe--Salpeter equation on the available vertex grid. Its first-order contribution is included once.
+
+\newpage
+\pagehead{03}{Checking the two-particle tensor}{INPUTS AND VERTEX}
+\sub{1 \quad Shapes, frequencies and finite values}
+\pass\ The Pomerol script checks Hermiticity before diagonalization, array targets, finite entries, inverse temperature and the exact Matsubara index ranges. The Duperty script verifies the requested ring size, compares the dimer and ring frequencies and checks that every shifted propagator needed in the disconnected terms is available.
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Object & Frequency indices & Matrix or tensor target\\
+\midrule
+Dimer \(g\) & \(n=-6,\ldots,5\) & \(4\times4\)\\
+Ring \(G_{\rm ED}\) in site basis & \(n=-6,\ldots,5\) & \(12\times12\)\\
+Dimer \(G^{(2)}\) and connected \(C\) & \(m=-2,\ldots,2\), \(n,p=-4,\ldots,3\) & \(4\times4\times4\times4\)\\
+\bottomrule
+\end{tabular*}
+\tabcap{The transfer index \(m\) denotes \(\omega_m=2m\pi/\beta\). Two extra frequencies at each end of the one-particle mesh allow \(n+m\) to reach \(-6\) and \(5\). The error tables exclude this padding.}
+
+\sub{2 \quad Coverage of diagonal and off-diagonal entries}
+The single spinor block gives four choices for each of four external legs. Pomerol supplies all \(4^4=256\) index combinations directly in the particle--hole convention. The script calls an entry active if its maximum modulus over the \(5\cdot8\cdot8=320\) frequency triples exceeds \(10^{-10}\).
+\note{\tagline{Measured coverage.} Both \(G^{(2)}\) and \(C\) had \textbf{256 of 256} active components. This shows that the test exercises all spin-orbital combinations. An active component can vanish at individual frequencies. The count alone cannot establish its accuracy.}
+
+\sub{3 \quad Reconstructing the raw four-point function}
+\pass\ Duperty subtracts the disconnected contractions to produce the unamputated connected vertex \(C\). Python adds the terms back and compares all \(81{,}920\) complex entries with Pomerol. In the actual array order the identity is
+\[
+ G^{(2)}_{abcd}(m,n,p)=C_{abcd}(m,n,p)
+ +\beta\delta_{m0} g_{ba}(n)g_{dc}(p)
+ -\beta\delta_{np}g_{da}(n)g_{bc}(n+m).
+\]
+This tests the signs, factors of \(\beta\), leg ordering and the two frequency restrictions. It checks consistency of the subtraction and reconstruction. A convention error shared by both could survive.
+
+\sub{4 \quad Fermionic crossing}
+\pass\ For each of \(X=G^{(2)}\) and \(X=C\), exchanging the first and third legs must give the fermionic minus sign together with the corresponding frequency change,
+\[
+ X_{abcd}(m,n,p)=-X_{cbad}(n-p,p+m,p).
+\]
+The loop covers the 150 frequency triples for which the transformed point lies on the stored grids. This tests one crossing relation on the accessible domain. Both tensors also pass the finite-value checks.
+
+\newpage
+\pagehead{04}{Can the code distinguish opposite momenta?}{FOURIER AND TRANSLATION TESTS}
+\sub{5 \quad Momentum grid and Fourier sign}
+\pass\ The script checks \(e^{ik_j}=e^{2\pi i j/3}\). This permits equivalent labels such as \(4\pi/3\) and \(-2\pi/3\). It then compares the TRIQS TPRF transform of the bare dual propagator with a normalized NumPy forward FFT along the momentum axis,
+\[
+ \widetilde G_0(z,R)=\frac{1}{N_c}\sum_k e^{-ikR}\widetilde G_0(z,k),
+ \qquad N_c=3.
+\]
+A second assertion transforms back and recovers the original data. A round trip alone could miss two mutually consistent sign errors. With two cells, \(e^{ik}=e^{-ik}\) at both allowed momenta. The three-cell test exposed an early use of \code{ifft} in the test itself. It disagreed on 384 of 576 values, with maximum difference \(0.10350135\). The corrected reference is \code{fft}/\(N_c\).
+
+\sub{6 \quad Cell translation and Bloch Hamiltonian}
+\pass\ The site-to-momentum unitary matrix is \(F_{jR}=e^{-ik_jR}/\sqrt{N_c}\), tensored with \(I_4\). For the Hamiltonian and every ED frequency, the code forms \(FXF^\dagger\) and checks each block with \(k\ne k'\) before retaining the three full \(4\times4\) diagonal blocks. It also checks the transformed one-body blocks against \(h_c+V(k)\).
+
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Diagnostic & Criterion & Observed\\
+\midrule
+Largest \(\lvert G(k,k')\rvert\), \(k\ne k'\) & Absolute limit \(10^{-10}\) & \e{4.969599}{-12}\\
+Largest relative mixing & Reported only & \e{1.056210}{-11}\\
+\bottomrule
+\end{tabular*}
+\tabcap{The relative value divides the peak mixing at each frequency by the largest retained matrix element at that frequency, then takes the maximum. Physical spin-flip entries within each \(k\) block are retained.}
+
+\sub{7 \quad Opposite-momentum signal}
+Let \(D_M=G_M(+2\pi/3)-G_M(-2\pi/3)\). The second column measures the size of the signal. The third compares the \emph{complex matrix differences} with ED before taking the maximum over all 12 one-particle frequencies and all matrix elements.
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Method \(M\)& \(\max|D_M|\)& \(\max|D_M-D_{\rm ED}|\)\\
+\midrule
+Pomerol ED & 0.0523553422 & ---\\
+DF0 & 0.0521678880 & \e{2.70426302}{-4}\\
+DF1 & 0.0523045787 & \e{6.60673727}{-5}\\
+DF2 & 0.0523537499 & \e{1.66299683}{-6}\\
+LDFA & 0.0523538037 & \e{1.58550514}{-6}\\
+\bottomrule
+\end{tabular*}
+\gap
+\pass\ All methods retained a signal above the \(10^{-10}\) minimum at nonzero \(t'\). DF2 reduced the error in that signal by about \(163\) times compared with DF0. This is a more demanding comparison than checking for a nonzero signal.
+
+\newpage
+\pagehead{05}{Accuracy at each cell momentum}{DUAL SELF-ENERGY AND LATTICE RESULTS}
+\sub{8 \quad Two ways to evaluate the second-order diagram}
+\pass\ Duperty computes the second-order dual self-energy twice. One implementation sums the individual spin-orbital indices in explicit loops. The other contracts multidimensional arrays using NDA. Both use the connected vertex, the mirrored position \(-R\) on the middle propagator and the factor \(-1/(2\beta^2)\). The second vertex uses frequencies \((-m,n+m,p+m)\). Of 320 input triples, 234 have all three shifted indices on the stored vertex grid.
+
+The two outputs agree element by element within the script's tolerance. This tests the optimized contraction against the scalar implementation. A sign or routing mistake common to both would require the physical ED comparison to reveal it.
+
+\sub{9 \quad Green function, self-energy and spin flips}
+For \(X=G,\Sigma\), method \(M\), and fixed \(k\), the reported maximum is
+\[
+  \epsilon_X(M,k)=\max_{\substack{n=-4,\ldots,3\\a,b=1,\ldots,4}}
+  \left|X^M_{ab}(i\nu_n,k)-X^{\rm ED}_{ab}(i\nu_n,k)\right|.
+\]
+The spin-flip maximum restricts \(a,b\) to opposite spins. It includes eight of the sixteen entries, covering both on-site and intersite spin flips. Same-spin intersite terms contribute to the all-entry maximum.
+\gap
+{\small
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Method & \(k/\pi\) & \(\eg\) & \(\es\) & \(\fg\) & \(\fs\)\\
+\midrule
+DF0 & \(0\) & \e{8.1548}{-4} & \e{2.7517}{-3} & \e{6.3512}{-4} & \e{1.1025}{-3}\\
+ & \(+2/3\) & \e{9.7587}{-4} & \e{2.7739}{-3} & \e{7.7791}{-4} & \e{1.1056}{-3}\\
+ & \(-2/3\) & \e{8.5821}{-4} & \e{2.7621}{-3} & \e{6.6806}{-4} & \e{1.1034}{-3}\\
+\midrule
+DF1 & \(0\) & \e{3.4100}{-5} & \e{8.1097}{-5} & \e{1.0019}{-5} & \e{2.9144}{-5}\\
+ & \(+2/3\) & \e{3.9366}{-5} & \e{6.9666}{-5} & \e{1.7396}{-5} & \e{4.4003}{-5}\\
+ & \(-2/3\) & \e{3.9401}{-5} & \e{1.0357}{-4} & \e{4.0973}{-6} & \e{1.0393}{-5}\\
+\midrule
+DF2 & \(0\) & \e{1.6181}{-6} & \e{1.3724}{-5} & \e{9.0869}{-7} & \e{2.9824}{-6}\\
+ & \(+2/3\) & \e{1.6331}{-6} & \e{1.3617}{-5} & \e{1.2846}{-6} & \e{3.4080}{-6}\\
+ & \(-2/3\) & \e{2.0294}{-6} & \e{1.3731}{-5} & \e{8.7581}{-7} & \e{3.0594}{-6}\\
+\midrule
+LDFA & \(0\) & \e{1.6242}{-6} & \e{1.3720}{-5} & \e{9.0954}{-7} & \e{3.0074}{-6}\\
+ & \(+2/3\) & \e{1.5567}{-6} & \e{1.3604}{-5} & \e{1.2735}{-6} & \e{3.3653}{-6}\\
+ & \(-2/3\) & \e{1.9975}{-6} & \e{1.3730}{-5} & \e{8.7529}{-7} & \e{3.0726}{-6}\\
+\bottomrule
+\end{tabular*}\par}
+\sub{10 \quad What did the ladder correction change?}
+The maximum difference in the \emph{dual} self-energies was
+\(\max|\dual_{\rm LDFA}-\dual_{\rm DF2}|=\e{6.973950}{-8}\).
+LDFA slightly reduced the worst \(G\) error, while DF2 had the smaller \(G\) error at \(k=0\). The observed differences do not support a general ranking of the two methods. All computed dual self-energies, lattice Green functions and physical self-energies were finite.
+
+\newpage
+\pagehead{06}{Why the first ED comparison stalled}{PRECISION STUDY}
+The first six-site run violated translation symmetry. A diagnostic version retained the \(k=k'\) blocks to quantify the discrepancy. That projection averages equivalent cell origins. It cannot restore contributions missing from each diagonal block. The final script again rejects any off-block magnitude above \(10^{-10}\).
+
+\sub{11 \quad Changing one Pomerol setting}
+Pomerol evaluates a spectral sum of the form \(G_{ab}(z)=\sum_{rs} C^{ab}_{rs}/(z+E_r-E_s)\). Many individually small coefficients can have a measurable total. The installed \code{pomerol2triqs} 0.11 wrapper allowed a direct change to \co{} for both one-particle calls. The pole resolution stayed at \(10^{-8}\). The separate \(G^{(2)}\) call and the Hamiltonian were unchanged.
+
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Six-site measurement & \co{} \(=10^{-8}\) & \co{} \(=10^{-14}\)\\
+\midrule
+Largest off-block magnitude & \e{8.530388}{-7} & \e{4.969599}{-12}\\
+Relative momentum mixing & \e{2.028421}{-6} & \e{1.056210}{-11}\\
+DF2 maximum \(G\) error & \e{4.2461}{-5} & \e{2.0294}{-6}\\
+DF2 maximum \(\Sigma\) error & \e{6.5401}{-4} & \e{1.3731}{-5}\\
+Strict translation assertion & \textcolor{rust}{Failed} & \textcolor{sea}{Passed}\\
+\bottomrule
+\end{tabular*}
+\tabcap{The first column of data comes from the provisional comparison. The final run reduced momentum mixing by approximately \(1.72\times10^5\). Both the dimer and ring used the tighter setting.}
+
+\sub{How the comparison changed}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\title in {0/{Green function \(G\)},6.75/{Self-energy \(\Sigma\)}}{
+\begin{scope}[shift={(\x,0)}]
+\node[font=\sffamily\bfseries] at (2.65,3.8) {\title};
+\foreach \i in {3,4,5,6}{
+\draw[rulegray] (0,{6-\i})--(5.35,{6-\i});
+\node[left,font=\small] at (0,{6-\i}) {\(10^{-\i}\)};}
+\foreach \i/\m in {0/DF0,1/DF1,2/DF2,3/LDFA}
+\node[font=\sffamily\small] at ({0.55+1.42*\i},-.34) {\m};
+\end{scope}}
+% y coordinates are log10(error) + 6. The two sets are offset for legibility.
+\foreach \x/\i/\a/\b in {0/0/2.9703794/2.989392,0/1/1.7171877/1.5955072,0/2/1.6279902/0.3073677,0/3/1.6280107/0.3004868,6.75/0/3.4253059/3.4430908,6.75/1/2.8155777/2.015234,6.75/2/2.8155844/1.1377022,6.75/3/2.815591/1.1376705}{
+\pgfmathsetmacro{\xx}{\x+0.55+1.42*\i}
+\pgfmathsetmacro{\ya}{\a}
+\pgfmathsetmacro{\yb}{\b}
+\draw[muted] (\xx-.09,\ya)--(\xx+.09,\yb);
+\draw[draw=rust,fill=white,thick] (\xx-.09,\ya) ++(-.075,-.075) rectangle ++(.15,.15);
+\fill[sea] (\xx+.09,\yb) circle (.085);}
+\draw[draw=rust,fill=white,thick] (1.7,-.96) rectangle ++(.15,.15);
+\node[right,font=\sffamily\small] at (1.96,-.89) {Initial cutoff \(10^{-8}\)};
+\fill[sea] (7.2,-.89) circle (.085);
+\node[right,font=\sffamily\small] at (7.38,-.89) {Final cutoff \(10^{-14}\)};
+\end{tikzpicture}
+\end{center}
+\tabcap{Vertical axes show maximum absolute errors on logarithmic scales. At the initial cutoff, the self-energy errors for DF1, DF2 and LDFA are nearly indistinguishable. The tighter run resolves a \(7.54\)-fold improvement from DF1 to DF2.}
+
+\sub{Independent check during diagnosis}
+A separate finite-temperature Lehmann calculation with no coefficient cutoff reproduced the three final values of \(\operatorname{Im}G_{A\uparrow,A\uparrow}(i\pi/\beta,k)\) within \(\e{3.9}{-10}\). In the four-site case, a full Fock-space calculation agreed with the particle-number sector calculation to within \(\e{2.2}{-15}\) at three frequencies. All final error tables use Pomerol alone. The older uploaded HDF5 file contains the provisional run, so final numbers here use the corrected console output.
+
+\newpage
+\pagehead{07}{Reproducing the benchmark}{RUN RECORD AND LIMITS}
+\sub{Earlier four-site test}
+The two-cell ring had \(k=0,\pi\), a \(45^\circ\) phase per weak link and a \(90^\circ\) loop phase. Computing \(z_n=i(2n+1)\pi/\beta\) from integer mesh indices resolved a nonnumeric Matsubara input to the frequency check and Dyson's equation. These maxima predate the tighter coefficient cutoff.
+
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Method & \(\eg\) & \(\es\) & \(\fg\) & \(\fs\)\\
+\midrule
+DF0 & \e{9.3757}{-4} & \e{3.0148}{-3} & \e{7.0742}{-4} & \e{1.0105}{-3}\\
+DF1 & \e{6.9636}{-5} & \e{1.4004}{-4} & \e{1.6733}{-5} & \e{3.6428}{-5}\\
+DF2 & \e{4.5245}{-6} & \e{1.9510}{-5} & \e{2.9955}{-6} & \e{7.7000}{-6}\\
+LDFA & \e{4.5366}{-6} & \e{1.9510}{-5} & \e{3.0024}{-6} & \e{7.6999}{-6}\\
+\bottomrule
+\end{tabular*}
+\tabcap{These are historical values. System size, total phase and ED precision all differ from the final run. The early three-cell probe had no full-ring ED comparison until the six-site run.}
+
+\sub{How to repeat the six-site run}
+Run the first command in the Pomerol environment with one initialized MPI rank. Transfer \code{pomerol_ring_6.h5} next to the second script if the environments use separate filesystems. Run the second command in the Duperty environment.
+\begin{quote}\ttfamily
+mpirun -n 1 python3 pomerol\_rings.py 6\\
+python3 duperty\_rings.py 6
+\end{quote}
+Duperty wrote \code{duperty_ring_6.h5} in 29.75 seconds in serial mode, excluding the Pomerol solve. Both scripts replace their own output for the selected size.
+
+\sub{Supporting numerical checks}
+For four, six and eight sites, a separate noninteracting matrix test compared the Fourier projection of the site Green function with DF0 and verified that Dyson inversion gave zero self-energy within rounding error. For all three sizes, the translation check accepted a synthetic off-block entry of \(\e{9.999}{-11}\) and rejected \(\e{1.0001}{-10}\).
+
+\sub{What remains open}
+\textbf{Exact limits.} The scripts contain conditional checks for a vanishing connected vertex at \(U=0\) and for agreement with ring ED when \(U=0\) or \(t'=0\). Neither branch ran at \(U=2\), \(t'=0.1\). No interacting eight-site Pomerol result is claimed.
+
+\textbf{Convergence.} Vary the fermionic and transfer cutoffs while comparing the same inner frequencies. Then increase \(t'/t\) to \(0.3\) and \(0.5\) separately to assess the ladder correction. The current run does not establish a converged Matsubara limit or spontaneous ordering.
+
+\tabcap{\textbf{Sources.} User-supplied four-site, provisional six-site and final six-site logs. Implementation checked against \code{pomerol_rings.py}, \code{duperty_rings.py}, \code{duperty.cpp} and \code{sigma_ladder.py}. General array identities use \(\mathrm{atol}=10^{-10}\), \(\mathrm{rtol}=10^{-8}\). For translation symmetry the relative tolerance is zero.}
+\label{last}
+\end{document}
